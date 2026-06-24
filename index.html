@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SahiSehat — AI-Powered Early Health Detection</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#ffffff;--bg2:#f5f5f5;--bg3:#efefef;
+  --text:#111;--text2:#555;--text3:#888;
+  --border:rgba(0,0,0,0.12);--border2:rgba(0,0,0,0.2);
+  --radius-md:8px;--radius-lg:12px;--radius-xl:16px;
+  --green:#0A3D24;--green2:#1D9E75;--green3:#E1F5EE;--green4:#9FE1CB;
+  --font:'Segoe UI',system-ui,sans-serif
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#1a1a1a;--bg2:#242424;--bg3:#2e2e2e;
+    --text:#f0f0f0;--text2:#aaa;--text3:#666;
+    --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+    --green3:#0a2a1a;--green4:#1D9E75
+  }
+}
+body{font-family:var(--font);background:#f0f4f0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.outer{display:flex;gap:24px;align-items:flex-start;max-width:900px;width:100%}
+.phone{width:375px;flex-shrink:0;background:var(--bg);border:0.5px solid var(--border);border-radius:40px;overflow:hidden;min-height:760px;display:flex;flex-direction:column;position:relative;box-shadow:0 20px 60px rgba(0,0,0,0.15)}
+.sidebar{flex:1}
+.sb-card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:14px;margin-bottom:12px}
+.sb-title{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.6px}
+.status{background:#0A3D24;padding:10px 20px 6px;display:flex;justify-content:space-between}
+.status span{color:#9FE1CB;font-size:11px;font-weight:500}
+.hdr{background:#0A3D24;padding:10px 16px 14px}
+.hdr-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.app-name{font-size:17px;font-weight:600;color:#fff;display:flex;align-items:center;gap:6px}
+.app-name i{font-size:16px;color:#4CAF7D}
+.eco-bdg{background:#1D9E75;border-radius:20px;padding:3px 10px;font-size:11px;color:#E1F5EE;font-weight:500;display:flex;align-items:center;gap:4px;cursor:pointer}
+.sos-btn{background:#A32D2D;border:none;border-radius:20px;padding:3px 10px;font-size:11px;color:#fff;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:3px}
+.hdr-sub{font-size:12px;color:#9FE1CB}
+.screen{display:none;flex-direction:column;flex:1;overflow:hidden}
+.screen.active{display:flex}
+.scroll{flex:1;overflow-y:auto;padding:14px}
+.nav{display:flex;background:var(--bg);border-top:0.5px solid var(--border);padding:5px 0 10px}
+.nb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;padding:3px 0;color:var(--text2);font-size:9px;font-family:var(--font)}
+.nb i{font-size:19px}
+.nb.on{color:#0A3D24}
+.card{background:var(--bg);border:0.5px solid var(--border);border-radius:var(--radius-lg);padding:13px;margin-bottom:10px}
+.cg{background:var(--green3);border:0.5px solid var(--green4);border-radius:var(--radius-lg);padding:13px;margin-bottom:10px}
+.ca{background:#FAEEDA;border:0.5px solid #FAC775;border-radius:var(--radius-lg);padding:13px;margin-bottom:10px}
+.row2{display:flex;justify-content:space-between;align-items:center}
+.col2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.stat{background:var(--bg2);border-radius:var(--radius-md);padding:10px}
+.stat-l{font-size:11px;color:var(--text2);margin-bottom:3px}
+.stat-v{font-size:20px;font-weight:500;color:var(--text)}
+.stat-s{font-size:10px;color:var(--text3);margin-top:2px}
+.bdg{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.bg-g{background:#E1F5EE;color:#085041}
+.bg-a{background:#FAEEDA;color:#633806}
+.bg-r{background:#FCEBEB;color:#791F1F}
+.bg-b{background:#E6F1FB;color:#0C447C}
+.bg-p{background:#EEEDFE;color:#3C3489}
+.btn-g{background:#0A3D24;color:#fff;border:none;border-radius:var(--radius-md);padding:10px 14px;font-size:13px;cursor:pointer;font-weight:500;display:flex;align-items:center;gap:5px;justify-content:center;width:100%}
+.btn-o{background:var(--bg2);color:var(--text);border:0.5px solid var(--border2);border-radius:var(--radius-md);padding:10px 14px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:5px;justify-content:center}
+.inp{width:100%;border:0.5px solid var(--border2);border-radius:20px;padding:8px 14px;font-size:13px;background:var(--bg2);color:var(--text);outline:none;font-family:var(--font)}
+.inp-row{display:flex;gap:7px;padding:10px 14px;border-top:0.5px solid var(--border)}
+.ib{width:34px;height:34px;border-radius:50%;border:0.5px solid var(--border2);background:var(--bg2);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);flex-shrink:0}
+.ib.p{background:#0A3D24;border-color:#0A3D24;color:#fff}
+.bwrap{flex:1;padding:12px 14px;display:flex;flex-direction:column;gap:9px;overflow-y:auto;background:var(--bg)}
+.bub{max-width:82%;padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.5}
+.bub.ai{background:var(--green3);color:#085041;border-bottom-left-radius:3px;align-self:flex-start}
+.bub.me{background:#0A3D24;color:#fff;border-bottom-right-radius:3px;align-self:flex-end}
+.bm{font-size:10px;color:var(--text3);margin-bottom:2px}
+.chip-row{display:flex;flex-wrap:wrap;gap:5px;padding:0 14px 10px}
+.chip{background:var(--bg2);border:0.5px solid var(--border);border-radius:14px;padding:5px 11px;font-size:11px;cursor:pointer;color:var(--text)}
+.chip:hover{background:var(--bg3)}
+.upload-z{border:1.5px dashed #9FE1CB;border-radius:var(--radius-lg);padding:22px;text-align:center;margin-bottom:10px;cursor:pointer;background:var(--green3)}
+.upload-z i{font-size:30px;color:#0A3D24;display:block;margin-bottom:7px}
+.doc-c{display:flex;gap:10px;align-items:center;padding:11px;border:0.5px solid var(--border);border-radius:10px;margin-bottom:9px;background:var(--bg)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--green3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;font-weight:600;color:#0F6E56}
+.di{flex:1}
+.di h4{font-size:13px;font-weight:600;color:var(--text)}
+.di p{font-size:11px;color:var(--text2);margin-top:2px}
+.di .avail{font-size:11px;margin-top:3px;color:#1D9E75}
+.book{background:#0A3D24;color:#fff;border:none;border-radius:var(--radius-md);padding:5px 11px;font-size:12px;cursor:pointer;white-space:nowrap}
+.ph-c{display:flex;justify-content:space-between;align-items:center;padding:11px;border:0.5px solid var(--border);border-radius:10px;margin-bottom:9px;background:var(--bg)}
+.ph-d{background:var(--green3);color:#0F6E56;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.ring-outer{width:76px;height:76px;flex-shrink:0;position:relative}
+.ring-num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-num span{font-size:18px;font-weight:600;color:#0A3D24}
+.ring-num small{font-size:9px;color:#1D9E75}
+.progress{height:7px;border-radius:4px;background:var(--bg2);margin:5px 0 3px;overflow:hidden}
+.pf{height:100%;border-radius:4px}
+.impact-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.impact-c{background:var(--bg2);border-radius:var(--radius-md);padding:10px;text-align:center}
+.impact-c i{font-size:20px;display:block;margin-bottom:5px}
+.impact-c .iv{font-size:16px;font-weight:600;color:var(--text)}
+.impact-c .il{font-size:10px;color:var(--text2);margin-top:2px}
+.sdg-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.sdg-pill{border-radius:20px;padding:5px 12px;font-size:12px;font-weight:500;border:0.5px solid;display:flex;align-items:center;gap:4px}
+.scan-res{display:none}
+.scan-res.on{display:block}
+.lang-ov{position:absolute;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:flex-end;z-index:50}
+.lang-ov.on{display:flex}
+.lang-sh{background:var(--bg);border-radius:20px 20px 0 0;width:100%;padding:18px 14px 28px;max-height:65%;overflow-y:auto}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.li{padding:9px 12px;border:0.5px solid var(--border);border-radius:var(--radius-md);cursor:pointer;font-size:13px;color:var(--text);display:flex;align-items:center;gap:7px}
+.li:hover{background:var(--bg2)}
+.li.sel{border-color:#0A3D24;background:var(--green3);color:#085041}
+.appt-ov{position:absolute;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.appt-ov.on{display:flex}
+.appt-sh{background:var(--bg);border-radius:var(--radius-xl);width:100%;padding:18px;max-height:80%;overflow-y:auto}
+.slot-g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+.slot{padding:7px;border:0.5px solid var(--border2);border-radius:var(--radius-md);text-align:center;font-size:12px;cursor:pointer;color:var(--text)}
+.slot:hover{background:var(--bg2)}
+.slot.sel{background:#0A3D24;color:#fff;border-color:#0A3D24}
+.slot.tk{background:var(--bg2);color:var(--text3);cursor:default}
+.cfm{width:100%;background:#0A3D24;color:#fff;border:none;border-radius:var(--radius-md);padding:11px;font-size:14px;cursor:pointer;font-weight:500;font-family:var(--font)}
+.section-lbl{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px}
+.mini-bar{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.mini-bar-label{font-size:11px;color:var(--text2);width:72px;flex-shrink:0}
+.mini-bar-track{flex:1;height:6px;background:var(--bg2);border-radius:3px;overflow:hidden}
+.mini-bar-fill{height:100%;border-radius:3px}
+.mini-bar-val{font-size:11px;color:var(--text);width:28px;text-align:right;flex-shrink:0}
+.eco-tip{display:flex;gap:10px;align-items:flex-start;padding:11px;border:0.5px solid var(--green4);border-radius:10px;background:var(--green3);margin-bottom:9px}
+.eco-tip i{font-size:18px;color:#0A3D24;margin-top:1px;flex-shrink:0}
+.eco-tip p{font-size:12px;color:#085041;line-height:1.5}
+.counter{display:flex;justify-content:space-around;text-align:center;padding:12px;background:var(--green3);border-radius:var(--radius-lg);margin-bottom:12px}
+.counter-item .cv{font-size:20px;font-weight:700;color:#0A3D24}
+.counter-item .cl{font-size:10px;color:#0F6E56;margin-top:2px}
+.mode-toggle{display:flex;gap:6px;padding:10px 14px 0}
+.mt-btn{flex:1;padding:7px;border-radius:var(--radius-md);border:0.5px solid var(--border2);background:var(--bg2);font-size:12px;cursor:pointer;color:var(--text2);text-align:center;font-family:var(--font)}
+.mt-btn.on{background:#0A3D24;color:#fff;border-color:#0A3D24}
+.ai-thinking{display:flex;gap:5px;align-items:center;padding:10px 14px}
+.dot{width:7px;height:7px;border-radius:50%;background:#1D9E75;animation:pulse 1.2s ease-in-out infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,100%{opacity:.3}50%{opacity:1}}
+.success-toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#0A3D24;color:#fff;padding:12px 24px;border-radius:30px;font-size:14px;font-weight:500;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;z-index:200}
+.success-toast.show{opacity:1}
+@media(max-width:700px){
+  .outer{flex-direction:column;align-items:center}
+  .sidebar{width:100%;max-width:375px}
+  body{padding:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="success-toast" id="toast"></div>
+
+<div class="outer">
+<div class="phone" id="app">
+
+  <div class="status">
+    <span>9:41</span>
+    <span><i class="ti ti-leaf" style="font-size:11px"></i> Eco Mode ON</span>
+    <span><i class="ti ti-wifi" style="font-size:11px"></i> <i class="ti ti-battery-2" style="font-size:11px"></i></span>
+  </div>
+
+  <div class="hdr">
+    <div class="hdr-row">
+      <div class="app-name"><i class="ti ti-heart-plus"></i>SahiSehat</div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <div class="eco-bdg" onclick="openLang()"><i class="ti ti-language"></i><span id="clang">हिंदी</span></div>
+        <div class="eco-bdg"><i class="ti ti-leaf"></i>SDG 3</div>
+        <button class="sos-btn" onclick="doSOS()"><i class="ti ti-alert-triangle"></i>SOS</button>
+      </div>
+    </div>
+    <p class="hdr-sub">Namaste, Tanisha — your health planet is thriving 🌱</p>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen active" id="s-home">
+    <div class="scroll">
+      <div class="cg">
+        <div class="row2" style="margin-bottom:10px">
+          <div>
+            <p style="font-size:11px;color:#0F6E56;margin-bottom:3px">AI health score</p>
+            <p style="font-size:26px;font-weight:700;color:#085041">72 <span style="font-size:13px;font-weight:400">/ 100</span></p>
+            <span class="bdg bg-g">Low risk</span>
+          </div>
+          <div class="ring-outer">
+            <svg width="76" height="76" viewBox="0 0 76 76">
+              <circle cx="38" cy="38" r="30" fill="none" stroke="#9FE1CB" stroke-width="7"/>
+              <circle cx="38" cy="38" r="30" fill="none" stroke="#0A3D24" stroke-width="7" stroke-dasharray="133.5 188.5" stroke-dashoffset="47" stroke-linecap="round" transform="rotate(-90 38 38)"/>
+            </svg>
+            <div class="ring-num"><span>72</span><small>score</small></div>
+          </div>
+        </div>
+        <div class="row2">
+          <p style="font-size:11px;color:#1D9E75"><i class="ti ti-trending-up" style="font-size:11px"></i> +4 pts this week</p>
+          <p style="font-size:11px;color:#0F6E56"><i class="ti ti-leaf" style="font-size:11px"></i> 3 clinic trips avoided</p>
+        </div>
+      </div>
+
+      <div class="col2">
+        <div class="stat"><p class="stat-l"><i class="ti ti-heart" style="font-size:12px;color:#E24B4A"></i> Heart rate</p><p class="stat-v">78<span style="font-size:12px;font-weight:400"> bpm</span></p><p class="stat-s">Normal</p></div>
+        <div class="stat"><p class="stat-l"><i class="ti ti-droplet" style="font-size:12px;color:#185FA5"></i> Blood sugar</p><p class="stat-v">98<span style="font-size:12px;font-weight:400"> mg/dL</span></p><p class="stat-s">Normal</p></div>
+        <div class="stat"><p class="stat-l"><i class="ti ti-activity" style="font-size:12px;color:#0A3D24"></i> Blood pressure</p><p class="stat-v">118<span style="font-size:12px;font-weight:400">/76</span></p><p class="stat-s">Optimal</p></div>
+        <div class="stat"><p class="stat-l"><i class="ti ti-run" style="font-size:12px;color:#854F0B"></i> Steps today</p><p class="stat-v">6,240</p><p class="stat-s">83% of goal</p></div>
+      </div>
+
+      <p class="section-lbl">Quick access</p>
+      <div class="col2">
+        <div class="card" style="margin-bottom:0;cursor:pointer;text-align:center;padding:14px" onclick="go('s-chat')"><i class="ti ti-messages" style="font-size:24px;color:#0A3D24;display:block;margin-bottom:6px"></i><p style="font-size:12px;font-weight:600;color:var(--text)">Symptom AI</p><p style="font-size:10px;color:var(--text2);margin-top:2px">Chat or speak</p></div>
+        <div class="card" style="margin-bottom:0;cursor:pointer;text-align:center;padding:14px" onclick="go('s-scan')"><i class="ti ti-scan" style="font-size:24px;color:#0A3D24;display:block;margin-bottom:6px"></i><p style="font-size:12px;font-weight:600;color:var(--text)">Image scan</p><p style="font-size:10px;color:var(--text2);margin-top:2px">AI detection</p></div>
+        <div class="card" style="margin-bottom:0;cursor:pointer;text-align:center;padding:14px" onclick="go('s-doc')"><i class="ti ti-stethoscope" style="font-size:24px;color:#0A3D24;display:block;margin-bottom:6px"></i><p style="font-size:12px;font-weight:600;color:var(--text)">Find doctors</p><p style="font-size:10px;color:var(--text2);margin-top:2px">Book instantly</p></div>
+        <div class="card" style="margin-bottom:0;cursor:pointer;text-align:center;padding:14px" onclick="go('s-eco')"><i class="ti ti-leaf" style="font-size:24px;color:#0A3D24;display:block;margin-bottom:6px"></i><p style="font-size:12px;font-weight:600;color:var(--text)">Eco impact</p><p style="font-size:10px;color:var(--text2);margin-top:2px">Your green score</p></div>
+      </div>
+
+      <div class="ca" style="margin-top:10px">
+        <p style="font-size:12px;font-weight:600;color:#633806;margin-bottom:4px"><i class="ti ti-bell" style="font-size:13px"></i> Medication reminder</p>
+        <p style="font-size:12px;color:#854F0B">Vitamin D3 — due at 8:00 PM tonight</p>
+        <div style="display:flex;gap:7px;margin-top:9px">
+          <button class="btn-g" style="flex:1;font-size:12px;padding:7px" onclick="showToast('✅ Vitamin D3 marked as taken!')">Mark taken</button>
+          <button class="btn-o" style="flex:1;font-size:12px;padding:7px" onclick="showToast('⏰ Reminder snoozed for 1 hour')">Snooze 1 hr</button>
+        </div>
+      </div>
+
+      <div class="cg" style="margin-top:10px">
+        <p style="font-size:11px;font-weight:600;color:#0F6E56;margin-bottom:6px"><i class="ti ti-leaf"></i> Today's sustainability tip</p>
+        <p style="font-size:12px;color:#085041">You used SahiSehat instead of visiting a clinic today — saving approximately <strong>2.1 kg of CO₂</strong> and 3 hours of travel. Keep it up! 🌿</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="screen" id="s-chat" style="flex-direction:column">
+    <div style="padding:10px 14px;border-bottom:0.5px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--bg)">
+      <i class="ti ti-robot" style="font-size:18px;color:#0A3D24"></i>
+      <div style="flex:1"><p style="font-size:13px;font-weight:600;color:var(--text)">AI symptom checker</p><p style="font-size:10px;color:#1D9E75">● Online · responding in <span id="clang2">हिंदी</span></p></div>
+    </div>
+    <div class="mode-toggle" style="background:var(--bg)">
+      <div class="mt-btn on" id="mt-text" onclick="setMode('text')"><i class="ti ti-keyboard"></i> Type</div>
+      <div class="mt-btn" id="mt-voice" onclick="setMode('voice')"><i class="ti ti-microphone"></i> Speak</div>
+      <div class="mt-btn" id="mt-img" onclick="go('s-scan')"><i class="ti ti-camera"></i> Scan image</div>
+    </div>
+    <div class="bwrap" id="chat-area">
+      <p class="bm">SahiSehat AI</p>
+      <div class="bub ai">नमस्ते! मैं SahiSehat AI हूँ।<br><br>अपने लक्षण बताएं — मैं 22 भारतीय भाषाओं में समझता हूँ।<br><em style="font-size:11px;opacity:0.8">I understand 22 Indian languages. Type, speak, or upload an image.</em></div>
+    </div>
+    <div class="chip-row" style="background:var(--bg)">
+      <div class="chip" onclick="sc('बुखार और सिरदर्द है')">🤒 Fever + headache</div>
+      <div class="chip" onclick="sc('पेट में दर्द है')">🤢 Stomach pain</div>
+      <div class="chip" onclick="sc('त्वचा पर चकत्ते')">🔴 Skin rash</div>
+      <div class="chip" onclick="sc('खांसी है')">😷 Cough</div>
+      <div class="chip" onclick="sc('आँखें लाल हैं')">👁 Red eyes</div>
+    </div>
+    <div class="inp-row" style="background:var(--bg)">
+      <div class="ib" onclick="voiceMsg()" title="Voice input"><i class="ti ti-microphone"></i></div>
+      <input class="inp" id="ci" placeholder="Type symptoms in any language…" onkeydown="if(event.key==='Enter')sendCI()">
+      <div class="ib p" onclick="sendCI()" title="Send"><i class="ti ti-send"></i></div>
+    </div>
+  </div>
+
+  <!-- SCAN -->
+  <div class="screen" id="s-scan" style="flex-direction:column">
+    <div style="padding:10px 14px;border-bottom:0.5px solid var(--border);background:var(--bg)">
+      <p style="font-size:13px;font-weight:600;color:var(--text)"><i class="ti ti-scan" style="color:#0A3D24"></i> AI image diagnosis</p>
+      <p style="font-size:11px;color:var(--text2);margin-top:2px">Upload skin, eye, wound or tongue image</p>
+    </div>
+    <div class="scroll">
+      <div class="upload-z" onclick="doScan()" id="uz">
+        <i class="ti ti-cloud-upload"></i>
+        <p style="font-size:13px;color:#0F6E56;font-weight:600">Tap to upload or capture photo</p>
+        <p style="font-size:11px;color:#1D9E75;margin-top:4px">Supports: skin rash, wound, eye, tongue</p>
+      </div>
+      <div id="scan-load" style="display:none;text-align:center;padding:22px">
+        <i class="ti ti-loader" style="font-size:28px;color:#0A3D24;display:block;margin-bottom:10px"></i>
+        <p style="font-size:13px;color:var(--text2)">Analysing with multi-modal AI…</p>
+        <p style="font-size:11px;color:var(--text3);margin-top:3px">Checking 48 dermatological markers</p>
+        <div style="margin-top:14px">
+          <div class="progress"><div class="pf" id="scan-prog" style="background:#0A3D24;width:0%;transition:width 0.3s"></div></div>
+          <p style="font-size:11px;color:#1D9E75;margin-top:4px" id="scan-pct">0%</p>
+        </div>
+      </div>
+      <div class="scan-res" id="sr">
+        <div class="card" style="margin-bottom:10px">
+          <div style="background:#0A3D24;margin:-13px -13px 12px -13px;padding:10px 13px;border-radius:12px 12px 0 0;display:flex;align-items:center;gap:8px">
+            <i class="ti ti-clipboard-text" style="color:#9FE1CB;font-size:16px"></i>
+            <span style="color:#fff;font-size:13px;font-weight:600">AI analysis result</span>
+            <span class="bdg bg-a" style="margin-left:auto;font-size:10px">Review advised</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <div style="text-align:center;flex-shrink:0">
+              <div style="width:62px;height:62px;border-radius:50%;background:var(--green3);border:4px solid #0A3D24;display:flex;align-items:center;justify-content:center">
+                <span style="font-size:17px;font-weight:700;color:#0A3D24">78%</span>
+              </div>
+              <p style="font-size:10px;color:var(--text2);margin-top:4px">Confidence</p>
+            </div>
+            <div>
+              <p style="font-size:14px;font-weight:600;color:var(--text)">Possible: Contact dermatitis</p>
+              <p style="font-size:12px;color:var(--text2);margin-top:4px">Allergic skin reaction — likely fabric or soap. Not contagious.</p>
+              <span class="bdg bg-a" style="margin-top:7px;display:inline-block">Consult a doctor</span>
+            </div>
+          </div>
+          <div style="border-top:0.5px solid var(--border);padding-top:10px">
+            <p style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:7px">Recommended steps</p>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <p style="font-size:12px;color:var(--text2);display:flex;gap:7px"><i class="ti ti-check" style="color:#0A3D24"></i> Switch to mild, fragrance-free soap</p>
+              <p style="font-size:12px;color:var(--text2);display:flex;gap:7px"><i class="ti ti-check" style="color:#0A3D24"></i> Apply cold compress for relief</p>
+              <p style="font-size:12px;color:var(--text2);display:flex;gap:7px"><i class="ti ti-check" style="color:#0A3D24"></i> See dermatologist if worsens in 48 hrs</p>
+            </div>
+          </div>
+        </div>
+        <div class="cg" style="margin-bottom:10px">
+          <p style="font-size:11px;font-weight:600;color:#0F6E56;margin-bottom:5px"><i class="ti ti-leaf"></i> Sustainability insight</p>
+          <p style="font-size:12px;color:#085041">By detecting this early at home, you avoided an unnecessary clinic visit — saving approx. <strong>2.1 kg CO₂</strong> and 3 hours of travel.</p>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <button class="btn-g" onclick="go('s-doc')"><i class="ti ti-stethoscope"></i> Find doctor</button>
+          <button class="btn-o" onclick="go('s-ph')"><i class="ti ti-pill"></i> Pharmacy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCTORS -->
+  <div class="screen" id="s-doc" style="flex-direction:column">
+    <div style="padding:10px 14px;border-bottom:0.5px solid var(--border);background:var(--bg)">
+      <p style="font-size:13px;font-weight:600;color:var(--text)"><i class="ti ti-stethoscope" style="color:#0A3D24"></i> Nearby doctors</p>
+      <input class="inp" style="border-radius:var(--radius-md);margin-top:9px" placeholder="Search speciality or name…">
+      <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">
+        <span class="bdg bg-g" style="cursor:pointer">All</span>
+        <span class="bdg" style="background:var(--bg2);color:var(--text2);cursor:pointer">Skin</span>
+        <span class="bdg" style="background:var(--bg2);color:var(--text2);cursor:pointer">General</span>
+        <span class="bdg" style="background:var(--bg2);color:var(--text2);cursor:pointer">Heart</span>
+        <span class="bdg" style="background:var(--bg2);color:var(--text2);cursor:pointer">Child</span>
+      </div>
+    </div>
+    <div class="scroll">
+      <p style="font-size:11px;color:var(--text3);margin-bottom:11px"><i class="ti ti-map-pin" style="font-size:11px"></i> 5 doctors near Gurugram, Haryana</p>
+      <div class="doc-c"><div class="av">AP</div><div class="di"><h4>Dr. Anjali Patel</h4><p>Dermatologist · 4.9 ⭐ · 1.2 km</p><p class="avail"><i class="ti ti-clock" style="font-size:10px"></i> Available today 3–6 PM</p></div><button class="book" onclick="openAppt('Dr. Anjali Patel · Dermatologist')">Book</button></div>
+      <div class="doc-c"><div class="av">RS</div><div class="di"><h4>Dr. Rajiv Sharma</h4><p>General physician · 4.7 ⭐ · 0.8 km</p><p class="avail"><i class="ti ti-clock" style="font-size:10px"></i> Available now</p></div><button class="book" onclick="openAppt('Dr. Rajiv Sharma · General Physician')">Book</button></div>
+      <div class="doc-c"><div class="av">MK</div><div class="di"><h4>Dr. Meena Krishnan</h4><p>Dermatologist · 4.8 ⭐ · 2.1 km</p><p class="avail" style="color:#BA7517"><i class="ti ti-clock" style="font-size:10px"></i> Tomorrow 10 AM</p></div><button class="book" onclick="openAppt('Dr. Meena Krishnan · Dermatologist')">Book</button></div>
+      <div class="doc-c"><div class="av">VG</div><div class="di"><h4>Dr. Vikram Gupta</h4><p>Cardiologist · 4.9 ⭐ · 3.0 km</p><p class="avail"><i class="ti ti-clock" style="font-size:10px"></i> Today 5–8 PM</p></div><button class="book" onclick="openAppt('Dr. Vikram Gupta · Cardiologist')">Book</button></div>
+      <div class="doc-c"><div class="av">SD</div><div class="di"><h4>Dr. Sunita Das</h4><p>Pediatrician · 4.6 ⭐ · 1.8 km</p><p class="avail"><i class="ti ti-clock" style="font-size:10px"></i> Today 2–5 PM</p></div><button class="book" onclick="openAppt('Dr. Sunita Das · Pediatrician')">Book</button></div>
+    </div>
+  </div>
+
+  <!-- PHARMACY -->
+  <div class="screen" id="s-ph" style="flex-direction:column">
+    <div style="padding:10px 14px;border-bottom:0.5px solid var(--border);background:var(--bg)">
+      <p style="font-size:13px;font-weight:600;color:var(--text)"><i class="ti ti-pill" style="color:#0A3D24"></i> Medical stores nearby</p>
+      <p style="font-size:11px;color:var(--text3);margin-top:2px"><i class="ti ti-map-pin" style="font-size:11px"></i> Gurugram, Haryana</p>
+    </div>
+    <div class="scroll">
+      <div class="cg" style="cursor:pointer" onclick="showToast('📤 Opening prescription upload…')">
+        <div style="display:flex;gap:10px;align-items:center"><i class="ti ti-upload" style="font-size:20px;color:#0A3D24"></i><div><p style="font-size:13px;font-weight:600;color:#085041">Upload prescription</p><p style="font-size:11px;color:#1D9E75;margin-top:2px">Send to any store · home delivery</p></div></div>
+      </div>
+      <p class="section-lbl">Open now</p>
+      <div class="ph-c"><div><h4 style="font-size:13px;font-weight:600;color:var(--text)">Apollo Pharmacy</h4><p style="font-size:11px;color:var(--text2);margin-top:2px"><i class="ti ti-clock" style="font-size:11px"></i> Open till 10 PM · 4.8 ⭐</p><p style="font-size:11px;color:#1D9E75;margin-top:2px">Home delivery available</p></div><span class="ph-d">0.4 km</span></div>
+      <div class="ph-c"><div><h4 style="font-size:13px;font-weight:600;color:var(--text)">MedPlus</h4><p style="font-size:11px;color:var(--text2);margin-top:2px"><i class="ti ti-clock" style="font-size:11px"></i> Open till 9 PM · 4.5 ⭐</p><p style="font-size:11px;color:#1D9E75;margin-top:2px">Home delivery available</p></div><span class="ph-d">0.9 km</span></div>
+      <div class="ph-c"><div><h4 style="font-size:13px;font-weight:600;color:var(--text)">Jan Aushadhi Kendra</h4><p style="font-size:11px;color:var(--text2);margin-top:2px"><i class="ti ti-clock" style="font-size:11px"></i> Open till 8 PM · 4.3 ⭐</p><p style="font-size:11px;color:#BA7517;margin-top:2px">Generic medicines — 60% cheaper</p></div><span class="ph-d">1.1 km</span></div>
+      <div class="ph-c"><div><h4 style="font-size:13px;font-weight:600;color:var(--text)">Netmeds Partner</h4><p style="font-size:11px;color:var(--text2);margin-top:2px"><i class="ti ti-clock" style="font-size:11px"></i> Open till 11 PM · 4.6 ⭐</p><p style="font-size:11px;color:#1D9E75;margin-top:2px">2-hour home delivery</p></div><span class="ph-d">1.7 km</span></div>
+      <p class="section-lbl" style="margin-top:4px">Saved prescriptions</p>
+      <div class="card" style="display:flex;gap:10px;align-items:center"><i class="ti ti-file-text" style="font-size:22px;color:#0A3D24"></i><div style="flex:1"><p style="font-size:13px;font-weight:600;color:var(--text)">Dr. Rajiv Sharma</p><p style="font-size:11px;color:var(--text2)">Uploaded 12 Jun · 3 medicines</p></div><span class="bdg bg-g">Active</span></div>
+    </div>
+  </div>
+
+  <!-- ECO IMPACT -->
+  <div class="screen" id="s-eco" style="flex-direction:column">
+    <div style="padding:10px 14px;border-bottom:0.5px solid var(--border);background:var(--bg)">
+      <p style="font-size:13px;font-weight:600;color:var(--text)"><i class="ti ti-leaf" style="color:#0A3D24"></i> AI sustainability impact</p>
+      <p style="font-size:11px;color:var(--text2);margin-top:2px">How SahiSehat is helping people & planet</p>
+    </div>
+    <div class="scroll">
+      <div style="background:#0A3D24;border-radius:12px;padding:14px;margin-bottom:12px">
+        <p style="font-size:11px;color:#9FE1CB;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px;font-weight:600">Your eco health score</p>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px">
+          <div>
+            <p style="font-size:32px;font-weight:700;color:#fff">84<span style="font-size:14px;font-weight:400;color:#9FE1CB"> / 100</span></p>
+            <span style="background:#1D9E75;color:#E1F5EE;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600">Green champion 🌿</span>
+          </div>
+          <div style="flex:1">
+            <div class="mini-bar"><span class="mini-bar-label" style="color:#9FE1CB;font-size:10px">CO₂ saved</span><div class="mini-bar-track"><div class="mini-bar-fill" style="background:#4CAF7D;width:78%"></div></div><span class="mini-bar-val" style="color:#fff">78%</span></div>
+            <div class="mini-bar"><span class="mini-bar-label" style="color:#9FE1CB;font-size:10px">Trips avoided</span><div class="mini-bar-track"><div class="mini-bar-fill" style="background:#4CAF7D;width:90%"></div></div><span class="mini-bar-val" style="color:#fff">90%</span></div>
+            <div class="mini-bar"><span class="mini-bar-label" style="color:#9FE1CB;font-size:10px">Early detect</span><div class="mini-bar-track"><div class="mini-bar-fill" style="background:#4CAF7D;width:85%"></div></div><span class="mini-bar-val" style="color:#fff">85%</span></div>
+          </div>
+        </div>
+        <p style="font-size:11px;color:#9FE1CB">By using SahiSehat you helped reduce healthcare's carbon footprint this month.</p>
+      </div>
+
+      <div class="counter">
+        <div class="counter-item"><div class="cv" id="c1">14</div><div class="cl">kg CO₂ saved</div></div>
+        <div class="counter-item"><div class="cv" id="c2">28</div><div class="cl">clinic trips avoided</div></div>
+        <div class="counter-item"><div class="cv" id="c3">312</div><div class="cl">lives impacted</div></div>
+      </div>
+
+      <p class="section-lbl">SDG 3 alignment</p>
+      <div class="sdg-row">
+        <span class="sdg-pill" style="background:#E1F5EE;color:#085041;border-color:#9FE1CB"><i class="ti ti-heart-plus" style="font-size:12px"></i> Good health</span>
+        <span class="sdg-pill" style="background:#E6F1FB;color:#0C447C;border-color:#B5D4F4"><i class="ti ti-world" style="font-size:12px"></i> Universal access</span>
+        <span class="sdg-pill" style="background:#EEEDFE;color:#3C3489;border-color:#CECBF6"><i class="ti ti-shield-check" style="font-size:12px"></i> Prevention first</span>
+      </div>
+
+      <p class="section-lbl">Impact breakdown</p>
+      <div class="impact-grid">
+        <div class="impact-c"><i class="ti ti-world" style="color:#185FA5"></i><div class="iv">600M+</div><div class="il">people reachable</div></div>
+        <div class="impact-c"><i class="ti ti-trees" style="color:#0A3D24"></i><div class="iv">2.1 kg</div><div class="il">CO₂ per scan saved</div></div>
+        <div class="impact-c"><i class="ti ti-clock" style="color:#854F0B"></i><div class="iv">3 hrs</div><div class="il">travel time saved</div></div>
+        <div class="impact-c"><i class="ti ti-stethoscope" style="color:#A32D2D"></i><div class="iv">40%</div><div class="il">fewer late diagnoses</div></div>
+        <div class="impact-c"><i class="ti ti-language" style="color:#534AB7"></i><div class="iv">22</div><div class="il">Indian languages</div></div>
+        <div class="impact-c"><i class="ti ti-trending-down" style="color:#0F6E56"></i><div class="iv">60%</div><div class="il">lower health cost</div></div>
+      </div>
+
+      <p class="section-lbl">Responsible AI principles</p>
+      <div class="eco-tip"><i class="ti ti-shield-check"></i><p><strong>Fairness:</strong> Trained on diverse data across gender, age & region to eliminate diagnostic bias.</p></div>
+      <div class="eco-tip"><i class="ti ti-lock"></i><p><strong>Privacy:</strong> DPDP Act 2023 compliant. All data encrypted, anonymised, user-controlled.</p></div>
+      <div class="eco-tip"><i class="ti ti-bulb"></i><p><strong>Explainability:</strong> Every AI decision comes with a plain-language reason — no black boxes.</p></div>
+      <div class="eco-tip"><i class="ti ti-user-check"></i><p><strong>Human-first:</strong> AI supports doctors, never replaces them. Final call always with the patient + physician.</p></div>
+    </div>
+  </div>
+
+  <div class="nav">
+    <button class="nb on" id="nb-home" onclick="go('s-home')"><i class="ti ti-home"></i>Home</button>
+    <button class="nb" id="nb-chat" onclick="go('s-chat')"><i class="ti ti-messages"></i>AI chat</button>
+    <button class="nb" id="nb-scan" onclick="go('s-scan')"><i class="ti ti-scan"></i>Scan</button>
+    <button class="nb" id="nb-doc" onclick="go('s-doc')"><i class="ti ti-stethoscope"></i>Doctors</button>
+    <button class="nb" id="nb-eco" onclick="go('s-eco')"><i class="ti ti-leaf"></i>Eco</button>
+  </div>
+
+  <!-- LANG MODAL -->
+  <div class="lang-ov" id="lang-ov" onclick="closeLang(event)">
+    <div class="lang-sh" onclick="event.stopPropagation()">
+      <p style="font-size:15px;font-weight:600;color:var(--text)">Choose language</p>
+      <div class="lg" id="lg"></div>
+    </div>
+  </div>
+
+  <!-- APPT MODAL -->
+  <div class="appt-ov" id="appt-ov" onclick="closeAppt(event)">
+    <div class="appt-sh" onclick="event.stopPropagation()">
+      <p style="font-size:15px;font-weight:600;color:var(--text)">Book appointment</p>
+      <p style="font-size:12px;color:var(--text2);margin-top:3px;margin-bottom:14px" id="adn"></p>
+      <p class="section-lbl">Select a time slot</p>
+      <div class="slot-g" id="slot-g"></div>
+      <button class="cfm" onclick="confirmAppt()">Confirm booking</button>
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-card">
+    <p class="sb-title">App screens</p>
+    <div style="display:flex;flex-direction:column;gap:5px">
+      <div onclick="go('s-home')" style="cursor:pointer;padding:7px 10px;border-radius:var(--radius-md);font-size:13px;color:var(--text);border:0.5px solid var(--border);display:flex;align-items:center;gap:7px"><i class="ti ti-home" style="color:#0A3D24;font-size:14px"></i>Home dashboard</div>
+      <div onclick="go('s-chat')" style="cursor:pointer;padding:7px 10px;border-radius:var(--radius-md);font-size:13px;color:var(--text);border:0.5px solid var(--border);display:flex;align-items:center;gap:7px"><i class="ti ti-messages" style="color:#0A3D24;font-size:14px"></i>AI symptom checker</div>
+      <div onclick="go('s-scan')" style="cursor:pointer;padding:7px 10px;border-radius:var(--radius-md);font-size:13px;color:var(--text);border:0.5px solid var(--border);display:flex;align-items:center;gap:7px"><i class="ti ti-scan" style="color:#0A3D24;font-size:14px"></i>Image scan + AI diagnosis</div>
+      <div onclick="go('s-doc')" style="cursor:pointer;padding:7px 10px;border-radius:var(--radius-md);font-size:13px;color:var(--text);border:0.5px solid var(--border);display:flex;align-items:center;gap:7px"><i class="ti ti-stethoscope" style="color:#0A3D24;font-size:14px"></i>Find & book doctors</div>
+      <div onclick="go('s-ph')" style="cursor:pointer;padding:7px 10px;border-radius:var(--radius-md);font-size:13px;color:var(--text);border:0.5px solid var(--border);display:flex;align-items:center;gap:7px"><i class="ti ti-pill" style="color:#0A3D24;font-size:14px"></i>Medical stores</div>
+      <div onclick="go('s-eco')" style="cursor:pointer;padding:7px 10px;border-radius:var(--radius-md);font-size:13px;color:#085041;border:0.5px solid #9FE1CB;background:#E1F5EE;display:flex;align-items:center;gap:7px;justify-content:space-between"><span style="display:flex;align-items:center;gap:7px"><i class="ti ti-leaf" style="color:#0A3D24;font-size:14px"></i><strong>Eco impact</strong></span><span style="font-size:10px;background:#0A3D24;color:#fff;padding:2px 7px;border-radius:10px">SDG 3</span></div>
+    </div>
+  </div>
+  <div class="sb-card">
+    <p class="sb-title">Key features</p>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;gap:7px;font-size:12px;color:var(--text2)"><i class="ti ti-language" style="color:#0A3D24;flex-shrink:0;margin-top:1px"></i>22 Indian languages — text + voice</div>
+      <div style="display:flex;gap:7px;font-size:12px;color:var(--text2)"><i class="ti ti-scan" style="color:#0A3D24;flex-shrink:0;margin-top:1px"></i>Multi-modal AI: chat + vision + data</div>
+      <div style="display:flex;gap:7px;font-size:12px;color:var(--text2)"><i class="ti ti-stethoscope" style="color:#0A3D24;flex-shrink:0;margin-top:1px"></i>Nearby doctors + instant booking</div>
+      <div style="display:flex;gap:7px;font-size:12px;color:var(--text2)"><i class="ti ti-leaf" style="color:#0A3D24;flex-shrink:0;margin-top:1px"></i>Real-time CO₂ impact tracking</div>
+      <div style="display:flex;gap:7px;font-size:12px;color:var(--text2)"><i class="ti ti-shield-check" style="color:#0A3D24;flex-shrink:0;margin-top:1px"></i>Responsible AI — explainable & fair</div>
+      <div style="display:flex;gap:7px;font-size:12px;color:var(--text2)"><i class="ti ti-alert-triangle" style="color:#A32D2D;flex-shrink:0;margin-top:1px"></i>Emergency SOS — one tap</div>
+    </div>
+  </div>
+  <div class="sb-card">
+    <p class="sb-title">SDG 3 impact metrics</p>
+    <div class="mini-bar"><span class="mini-bar-label">CO₂ avoided</span><div class="mini-bar-track"><div class="mini-bar-fill" style="background:#0A3D24;width:78%"></div></div><span class="mini-bar-val">78%</span></div>
+    <div class="mini-bar"><span class="mini-bar-label">Early detect</span><div class="mini-bar-track"><div class="mini-bar-fill" style="background:#1D9E75;width:85%"></div></div><span class="mini-bar-val">85%</span></div>
+    <div class="mini-bar"><span class="mini-bar-label">Access equity</span><div class="mini-bar-track"><div class="mini-bar-fill" style="background:#4CAF7D;width:92%"></div></div><span class="mini-bar-val">92%</span></div>
+    <div class="mini-bar"><span class="mini-bar-label">Cost saving</span><div class="mini-bar-track"><div class="mini-bar-fill" style="background:#9FE1CB;width:60%"></div></div><span class="mini-bar-val">60%</span></div>
+  </div>
+  <div class="sb-card" style="background:#0A3D24;border-color:#0A3D24">
+    <p style="font-size:11px;font-weight:600;color:#9FE1CB;margin-bottom:6px;text-transform:uppercase;letter-spacing:0.5px">Built for</p>
+    <p style="font-size:13px;color:#fff;font-weight:600">Tanisha Tyagi</p>
+    <p style="font-size:12px;color:#9FE1CB;margin-top:2px">Galgotias College of Engineering & Technology</p>
+    <p style="font-size:11px;color:#4CAF7D;margin-top:6px">AI for Sustainability · SDG 3</p>
+  </div>
+</div>
+
+</div><!-- /outer -->
+
+<script>
+const navMap={'s-home':'nb-home','s-chat':'nb-chat','s-scan':'nb-scan','s-doc':'nb-doc','s-ph':null,'s-eco':'nb-eco'};
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  if(navMap[id])document.getElementById(navMap[id]).classList.add('on');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+
+const langs=['हिंदी','English','தமிழ்','తెలుగు','বাংলা','ਪੰਜਾਬੀ','मराठी','ગુજરાતી','ಕನ್ನಡ','മലയാളം','ଓଡ଼ିଆ','অসমীয়া','उर्दू','Konkani','Manipuri','Dogri','Kashmiri','Sindhi','Maithili','Santali','Bodo','Nepali'];
+let curLang='हिंदी';
+const lg=document.getElementById('lg');
+langs.forEach(l=>{
+  const d=document.createElement('div');
+  d.className='li'+(l===curLang?' sel':'');
+  d.innerHTML=`<i class="ti ti-language"></i>${l}`;
+  d.onclick=()=>{
+    curLang=l;
+    document.getElementById('clang').textContent=l;
+    document.getElementById('clang2').textContent=l;
+    document.querySelectorAll('.li').forEach(x=>x.classList.remove('sel'));
+    d.classList.add('sel');
+    document.getElementById('lang-ov').classList.remove('on');
+    showToast('Language changed to '+l);
+  };
+  lg.appendChild(d);
+});
+function openLang(){document.getElementById('lang-ov').classList.add('on');}
+function closeLang(e){if(e.target===document.getElementById('lang-ov'))document.getElementById('lang-ov').classList.remove('on');}
+
+const aiR=[
+  {t:'बुखार और सिरदर्द — संभवतः वायरल फ्लू। आराम करें और पर्याप्त पानी पिएं।<br><em style="font-size:11px;opacity:0.8">Likely viral flu. Rest and fluids advised.</em>',s:true},
+  {t:'पेट दर्द के कई कारण हो सकते हैं। क्या उल्टी या दस्त भी है?<br><em style="font-size:11px;opacity:0.8">Could you tell me if you have nausea too?</em>',s:false},
+  {t:'त्वचा पर चकत्ते — Image Scan ज़्यादा सटीक जानकारी देगा।<br><em style="font-size:11px;opacity:0.8">For skin rash, use our Image Scan for precise diagnosis.</em>',s:true},
+  {t:'खांसी — वायरल संक्रमण की संभावना। गर्म पानी और शहद सहायक है।<br><em style="font-size:11px;opacity:0.8">Likely viral. Warm water and honey advised.</em>',s:false},
+  {t:'आँखें लाल होना — conjunctivitis हो सकता है। आँखें न छुएं।<br><em style="font-size:11px;opacity:0.8">Could be conjunctivitis. Avoid touching eyes.</em>',s:false},
+];
+let mi=0;
+function sc(txt){
+  const a=document.getElementById('chat-area');
+  a.innerHTML+=`<div style="text-align:right"><p class="bm" style="text-align:right">You</p><div class="bub me">${txt}</div></div>`;
+  a.innerHTML+=`<div class="ai-thinking" id="thinking"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  a.scrollTop=a.scrollHeight;
+  setTimeout(()=>{
+    const th=document.getElementById('thinking');
+    if(th)th.remove();
+    const r=aiR[mi%aiR.length];mi++;
+    let ex='';
+    if(r.s)ex=`<div style="margin-top:9px;display:flex;gap:7px;flex-wrap:wrap"><button onclick="go('s-doc')" style="background:#0A3D24;color:#fff;border:none;border-radius:16px;padding:5px 11px;font-size:11px;cursor:pointer"><i class="ti ti-stethoscope"></i> Find doctor</button><button onclick="go('s-scan')" style="background:rgba(26,142,90,0.15);border:0.5px solid #1D9E75;border-radius:16px;padding:5px 11px;font-size:11px;cursor:pointer;color:#085041"><i class="ti ti-scan"></i> Scan image</button></div>`;
+    a.innerHTML+=`<p class="bm">SahiSehat AI</p><div class="bub ai">${r.t}${ex}</div>`;
+    a.scrollTop=a.scrollHeight;
+  },1000);
+}
+function sendCI(){const i=document.getElementById('ci');const v=i.value.trim();if(!v)return;sc(v);i.value='';}
+function voiceMsg(){sc('🎙️ [Voice]: मुझे बुखार है — fever since this morning, mild headache');}
+function setMode(m){
+  ['text','voice'].forEach(x=>document.getElementById('mt-'+x)&&document.getElementById('mt-'+x).classList.remove('on'));
+  if(document.getElementById('mt-'+m))document.getElementById('mt-'+m).classList.add('on');
+  if(m==='voice')voiceMsg();
+}
+
+let scanTimer;
+function doScan(){
+  document.getElementById('uz').style.display='none';
+  document.getElementById('scan-load').style.display='block';
+  let p=0;
+  scanTimer=setInterval(()=>{
+    p+=Math.round(Math.random()*12+5);
+    if(p>=100){p=100;clearInterval(scanTimer);
+      setTimeout(()=>{document.getElementById('scan-load').style.display='none';document.getElementById('sr').classList.add('on');},300);
+    }
+    document.getElementById('scan-prog').style.width=p+'%';
+    document.getElementById('scan-pct').textContent=p+'%';
+  },180);
+}
+
+const slots=['9:00 AM','9:30 AM','10:00 AM','11:00 AM','11:30 AM','2:00 PM','2:30 PM','3:00 PM','4:00 PM'];
+const taken=[2,5];
+let selSlot=null,curDoc='';
+function openAppt(doc){
+  curDoc=doc;selSlot=null;
+  document.getElementById('adn').textContent=doc;
+  const sg=document.getElementById('slot-g');sg.innerHTML='';
+  slots.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='slot'+(taken.includes(i)?' tk':'');
+    d.textContent=s;
+    if(!taken.includes(i))d.onclick=()=>{document.querySelectorAll('.slot').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');selSlot=s;};
+    sg.appendChild(d);
+  });
+  document.getElementById('appt-ov').classList.add('on');
+}
+function closeAppt(e){if(e.target===document.getElementById('appt-ov'))document.getElementById('appt-ov').classList.remove('on');}
+function confirmAppt(){
+  if(!selSlot){showToast('Please select a time slot');return;}
+  document.getElementById('appt-ov').classList.remove('on');
+  showToast('✅ Appointment booked with '+curDoc+' at '+selSlot);
+}
+function doSOS(){showToast('🚨 Calling emergency services… 112');}
+</script>
+</body>
+</html>
